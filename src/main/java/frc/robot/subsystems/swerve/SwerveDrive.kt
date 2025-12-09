@@ -1,5 +1,4 @@
 package frc.robot.subsystems.swerve
-import choreo.trajectory.SwerveSample
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.configs.TalonFXSConfiguration
 import com.ctre.phoenix6.hardware.TalonFX
@@ -52,7 +51,6 @@ import frc.robot.subsystems.swerve.swerveConstants.TURN_MOTOR_BL
 import frc.robot.subsystems.swerve.swerveConstants.TURN_MOTOR_BR
 import frc.robot.subsystems.swerve.swerveConstants.TURN_MOTOR_FL
 import frc.robot.subsystems.swerve.swerveConstants.TURN_MOTOR_FR
-import frc.team449.auto.AutoConstants
 
 @Logged
 class SwerveDrive(
@@ -120,50 +118,6 @@ class SwerveDrive(
         BL.getState(),
         BR.getState()
     )
-
-
-
-
-
-// Choreo Auto stuff
-
-    fun resetOdometry(pose: Pose2d) { odometry.resetPose(pose) }
-
-    @get:Logged
-    val xController: PIDController = PIDController(AutoConstants.DEFAULT_X_KP, 0.0, 0.0)
-
-    @get:Logged
-    val yController: PIDController = PIDController(AutoConstants.DEFAULT_Y_KP, 0.0, 0.0)
-
-    @get:Logged
-    val headingController: PIDController = PIDController(AutoConstants.DEFAULT_ROTATION_KP, 0.0, 0.0).apply {
-        enableContinuousInput(-Math.PI , Math.PI)
-    }
-
-    @Logged
-    var desiredAngle = 0.0
-
-    @Logged
-    var desiredOmega = 0.0
-
-    fun followTrajectory(sample: SwerveSample) {
-        desiredAngle = MathUtil.angleModulus(sample.heading)
-        desiredOmega = sample.omega
-        val speeds = ChassisSpeeds(
-            sample.vx + xController.calculate(pose.x, sample.x),
-            sample.vy + yController.calculate(pose.y, sample.y),
-            sample.omega + headingController.calculate(
-                pose.rotation.minus(Rotation2d.fromRadians(MathUtil.angleModulus(sample.heading))).radians
-            )
-        )
-        val newSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
-            speeds,
-            ahrs.rotation2d
-        )
-
-        // Apply generated speeds
-        setSpeeds(newSpeeds)
-    }
 
     init {
         ahrs.reset()

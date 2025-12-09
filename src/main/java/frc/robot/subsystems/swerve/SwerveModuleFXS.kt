@@ -14,6 +14,7 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition
 import edu.wpi.first.math.kinematics.SwerveModuleState
 import edu.wpi.first.units.Units.Amps
 import edu.wpi.first.wpilibj.DutyCycleEncoder
+import java.util.function.Supplier
 
 @Logged
 class SwerveModuleFXS(
@@ -25,8 +26,6 @@ class SwerveModuleFXS(
     val driveFF : SimpleMotorFeedforward,
     val turnFF : SimpleMotorFeedforward
 ) {
-
-
     init {
         turnPID.enableContinuousInput(-Math.PI, Math.PI)
 
@@ -50,15 +49,8 @@ class SwerveModuleFXS(
         turn.configurator.apply(config)
     }
 
-
-
-     val desiredState = SwerveModuleState(0.0, Rotation2d())
-
-
-
-
     fun setState(desiredState: SwerveModuleState) {
-        desiredState.optimize(Rotation2d(position))
+        desiredState.optimize(Rotation2d(positionSupplier.get()))
 
         val desiredAngle = MathUtil.angleModulus(desiredState.angle.radians)
         drive.setVoltage(drivePID.calculate(
@@ -69,7 +61,7 @@ class SwerveModuleFXS(
                 + driveFF.calculate(desiredState.speedMetersPerSecond)
         )
 
-        turn.setVoltage(turnPID.calculate(position, desiredAngle) //+ turnFF.calculate(moduleState.angle.rotations)
+        turn.setVoltage(turnPID.calculate(positionSupplier.get(), desiredAngle) //+ turnFF.calculate(moduleState.angle.rotations)
         )
     }
 
@@ -82,7 +74,7 @@ class SwerveModuleFXS(
     }
 
 
-    val position: Double get() = encoder.get() * 2 * Math.PI
+    val positionSupplier = Supplier { encoder.get() * 2 * Math.PI }
 
     fun motorToWheelMetersPerSecond(rps: Double): Double {
         return (rps / swerveConstants.DRIVE_GEARING) * swerveConstants.DRIVE_UPR
@@ -94,7 +86,7 @@ class SwerveModuleFXS(
     fun getState(): SwerveModuleState {
         return SwerveModuleState(
             motorRpsToMetersPerSecond(drive.velocity.valueAsDouble),
-            Rotation2d(position)
+            Rotation2d(positionSupplier.get())
         )
     }
 
@@ -106,7 +98,7 @@ class SwerveModuleFXS(
 
         return SwerveModulePosition(
             wheelMeters,
-            Rotation2d(position)
+            Rotation2d(positionSupplier.get())
         )
     }
 

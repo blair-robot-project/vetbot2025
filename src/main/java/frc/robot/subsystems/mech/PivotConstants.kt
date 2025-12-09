@@ -7,7 +7,7 @@ import edu.wpi.first.units.measure.Frequency
 
 object PivotConstants {
 
-  const val PIVOT_ID = 10
+  const val PIVOT_ID = 20
 
   const val KP = 15.5
   const val KI = 0.0

@@ -1,6 +1,5 @@
 package frc.team449
 
-import choreo.auto.AutoChooser
 import com.studica.frc.AHRS
 import edu.wpi.first.epilogue.Logged
 import edu.wpi.first.epilogue.NotLogged
@@ -35,8 +34,6 @@ class Robot {
 
   @get:NotLogged
   val drive: SwerveDrive = SwerveDrive(ahrs)
-
-  val autoChooser = AutoChooser()
 
   @get:NotLogged
   val driveCommand: SwerveCommand = SwerveCommand(drive, driveController)

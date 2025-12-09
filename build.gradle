@@ -13,13 +13,13 @@ plugins {
     If you do not wish to use epilogue in your project,
     you can remove them.
      */
-    id "org.jetbrains.kotlin.kapt" version "2.2.20"
+   // id "org.jetbrains.kotlin.kapt" version "2.2.20"
 }
 
 java {
 }
 
-def ROBOT_MAIN_CLASS = "frc.team449.Main"
+def ROBOT_MAIN_CLASS = "frc.robot.Main"
 
 // Define my targets (RoboRIO) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
@@ -63,7 +63,7 @@ def includeDesktopSupport = false
 dependencies {
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
-    kapt wpi.java.deps.wpilibAnnotations()
+//    kapt wpi.java.deps.wpilibAnnotations()
 
     roborioDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.roborio)
     roborioDebug wpi.java.vendor.jniDebug(wpi.platforms.roborio)

@@ -10,6 +10,9 @@ import edu.wpi.first.math.geometry.Rotation2d
 import edu.wpi.first.math.kinematics.SwerveModulePosition
 import edu.wpi.first.math.kinematics.SwerveModuleState
 import edu.wpi.first.wpilibj.DutyCycleEncoder
+import java.util.function.Supplier
+import kotlin.text.get
+import kotlin.times
 
 @Logged
 class SwerveModule(
@@ -32,7 +35,7 @@ class SwerveModule(
 
 
 
-    val position: Double get() = encoder.get() * 2 * Math.PI
+    val positionSupplier = Supplier { encoder.get() * 2 * Math.PI }
 
     var angleState: Double = 0.0
 
@@ -46,7 +49,7 @@ class SwerveModule(
 
 
     fun setState(moduleState: SwerveModuleState) {
-        moduleState.optimize(Rotation2d(position))
+        moduleState.optimize(Rotation2d(positionSupplier.get()))
 
         val desiredAngle = MathUtil.angleModulus(moduleState.angle.radians)
 
@@ -57,14 +60,14 @@ class SwerveModule(
                 + driveFF.calculate(moduleState.speedMetersPerSecond)
         )
 
-        turn.setVoltage(turnPID.calculate(position, desiredAngle) //+ turnFF.calculate(moduleState.angle.rotations)
+        turn.setVoltage(turnPID.calculate(positionSupplier.get(), desiredAngle) //+ turnFF.calculate(moduleState.angle.rotations)
         )
     }
 
     fun getState(): SwerveModuleState {
         return SwerveModuleState(
             motorToWheelMetersPerSecond( drive.velocity.valueAsDouble),
-            Rotation2d.fromRotations(position)
+            Rotation2d.fromRotations(positionSupplier.get())
         )
     }
 
@@ -72,7 +75,7 @@ class SwerveModule(
         return SwerveModulePosition(
             drive.position.valueAsDouble /
                     (swerveConstants.DRIVE_UPR * swerveConstants.DRIVE_GEARING),
-            Rotation2d.fromRotations(position)
+            Rotation2d.fromRotations(positionSupplier.get())
         )
     }
 
